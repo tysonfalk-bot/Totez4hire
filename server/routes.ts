@@ -15,6 +15,7 @@ import exifr from "exifr";
 import { checkRateLimit, recordFailedAttempt, clearAttempts } from "./authRateLimiter";
 import { searchLocations, geocodeAddress } from "./locationSearchService";
 import { seedNevadaTestData } from "./nevadaTestData";
+import { runSimulation, clearSimulation, simulationStatus } from "./simulation";
 import { calculateRoute } from "./utils/mapbox";
 import { validateAndNormalizeCoordinates } from "./utils/coordinates";
 import { z } from "zod";
@@ -2384,6 +2385,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const [row] = await db.update(feedbackTable).set({ status }).where(eq(feedbackTable.id, req.params.id)).returning();
     if (!row) return res.status(404).json({ error: "Not found" });
     res.json(row);
+  });
+
+  // Beta test simulation: test accounts plus trips at every stage
+  app.get("/api/admin/simulation", isAdmin, async (_req, res) => {
+    res.json(await simulationStatus());
+  });
+  app.post("/api/admin/simulation", isAdmin, async (_req, res) => {
+    const result = await runSimulation();
+    res.json({ success: true, result });
+  });
+  app.delete("/api/admin/simulation", isAdmin, async (_req, res) => {
+    await clearSimulation();
+    res.json({ success: true });
   });
 
   // Load demo data (development, or an admin on the beta site)

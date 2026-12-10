@@ -45,3 +45,11 @@ Use a second browser, a private window, or a phone so you can be logged in as a 
 - What you expected to happen
 - What actually happened (a screenshot helps)
 - Your device and browser (for example "iPhone 14, Safari")
+
+## Test simulation (admins)
+
+On the admin dashboard, open **Beta feedback** and press **Run test simulation**. It creates
+4 test customers and 4 test drivers (password `BetaTest2026`, listed on screen) and 16 trips at
+every stage: open, accepted, picked up, on the way, delivered, confirmed with ratings, and cancelled,
+with chat messages and driver earnings history. Sign in as any of them to see the app from their side,
+or keep moving the open trips along yourself. Press it again to reset, or **Remove test data** to clear it.

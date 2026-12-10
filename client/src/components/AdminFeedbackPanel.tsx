@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -27,8 +28,77 @@ export function AdminFeedbackPanel() {
     }
   }
 
+  const { data: simStatus } = useQuery<any>({ queryKey: ["/api/admin/simulation"] });
+  const sim = simStatus?.loaded ? simStatus : null;
+  const [simBusy, setSimBusy] = useState(false);
+
+  async function runSim() {
+    setSimBusy(true);
+    try {
+      await apiRequest("POST", "/api/admin/simulation", {});
+      queryClient.invalidateQueries();
+      toast({ title: "Test simulation ready", description: "Test customers, drivers and trips were created." });
+    } catch (e: any) {
+      toast({ title: "Simulation failed", description: e.message, variant: "destructive" });
+    } finally {
+      setSimBusy(false);
+    }
+  }
+
+  async function clearSim() {
+    setSimBusy(true);
+    try {
+      await apiRequest("DELETE", "/api/admin/simulation");
+      queryClient.invalidateQueries();
+      toast({ title: "Test simulation removed" });
+    } catch (e: any) {
+      toast({ title: "Couldn't remove simulation", description: e.message, variant: "destructive" });
+    } finally {
+      setSimBusy(false);
+    }
+  }
+
   return (
     <div className="space-y-4">
+      <Card>
+        <CardContent className="space-y-3 py-4">
+          <h2 className="text-base font-semibold">Test simulation</h2>
+          <p className="text-sm text-muted-foreground">
+            Creates 4 test customers and 4 test drivers, plus 16 trips at every stage: open, accepted,
+            picked up, on the way, delivered, confirmed with ratings, and cancelled. Running it again resets it.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" onClick={runSim} disabled={simBusy} data-testid="button-run-simulation">
+              {simBusy ? "Working…" : "Run test simulation"}
+            </Button>
+            <Button size="sm" variant="outline" onClick={clearSim} disabled={simBusy} data-testid="button-clear-simulation">
+              Remove test data
+            </Button>
+          </div>
+          {sim && (
+            <div className="text-sm space-y-1" role="status" data-testid="simulation-result">
+              <p>
+                Loaded trips: {Object.entries(sim.trips).map(([k, v]) => `${v} ${String(k).replace("_", " ")}`).join(", ")}.
+              </p>
+              <p>
+                Every test account uses the password <strong>{sim.password}</strong>.
+              </p>
+              <p className="font-medium">Customers</p>
+              <ul className="list-disc pl-5">
+                {sim.customers.map((c: any) => (
+                  <li key={c.email}>{c.name}: {c.email}</li>
+                ))}
+              </ul>
+              <p className="font-medium">Drivers</p>
+              <ul className="list-disc pl-5">
+                {sim.drivers.map((d: any) => (
+                  <li key={d.email}>{d.name}: {d.email} ({d.route})</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </CardContent>
+      </Card>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
           {items.filter((i) => i.status === "new").length} new of {items.length} total
