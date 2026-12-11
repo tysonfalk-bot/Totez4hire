@@ -43,3 +43,14 @@ export function lookupNevadaTown(text?: string | null): { lat: number; lng: numb
   }
   return null;
 }
+
+/** All known town names, title-cased, with coordinates (for pickers and maps). */
+export function listNevadaTowns(): Array<{ name: string; lat: number; lng: number }> {
+  return Object.entries(TOWNS)
+    .map(([k, [lat, lng]]) => ({
+      name: k.replace(/\b\w/g, (c) => c.toUpperCase()) + ", NV",
+      lat,
+      lng,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}

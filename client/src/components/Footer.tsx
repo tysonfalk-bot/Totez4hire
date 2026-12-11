@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import logoImage from "@assets/file_0000000061d861f5886ba831b560f9fa_1760687507684.png";
+import { Logo } from "@/components/Logo";
 
 export function Footer() {
   return (
@@ -8,8 +8,7 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-3">
             <div className="flex items-center gap-3">
-              <img src={logoImage} alt="Totes4Hire" className="h-12 w-auto object-contain" />
-              <span className="font-bold text-lg">Totes4Hire</span>
+              <Logo size={40} />
             </div>
             <p className="text-sm text-muted-foreground">
               Connecting rural communities through shared journeys.

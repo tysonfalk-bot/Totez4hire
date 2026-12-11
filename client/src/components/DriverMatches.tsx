@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { MatchMap, MapLegend, fitLabel, money } from "@/components/MatchMap";
+import { ProfileDialog, Stars } from "@/components/ProfileDialog";
 
 type Match = {
   id: string;
@@ -23,12 +24,15 @@ type Match = {
   fit: string;
   route: { from: string; to: string; start: { lat: number; lng: number }; end: { lat: number; lng: number } };
   earnings: { pay: number; gasCost: number; net: number; perExtraMile: number | null; isSuggested: boolean };
+  dropoffApproximate?: boolean;
+  requester: { id: string; name: string; photo: string; rating: number | null; reviewCount: number } | null;
 };
 
 /** Open requests that fit this driver's routes, with the route on a map and what they'd earn. */
 export function DriverMatches({ profileId }: { profileId: string }) {
   const { toast } = useToast();
   const [openMap, setOpenMap] = useState<string | null>(null);
+  const [customer, setCustomer] = useState<string | null>(null);
   const key = [`/api/driver/${profileId}/matches`];
   const { data, isLoading } = useQuery<{ routes: { id: string; from: string; to: string }[]; matches: Match[] }>({
     queryKey: key,
@@ -81,6 +85,24 @@ export function DriverMatches({ profileId }: { profileId: string }) {
                   </p>
                 </div>
               </div>
+              {m.requester && (
+                <button
+                  onClick={() => setCustomer(m.requester!.id)}
+                  className="flex items-center gap-2 text-left rounded-md hover:bg-muted p-1 -m-1"
+                  aria-label={`Open ${m.requester.name}'s profile`}
+                  data-testid={`button-customer-profile-${m.id}`}
+                >
+                  <img src={m.requester.photo} alt="" className="h-8 w-8 rounded-full border" />
+                  <span className="text-sm font-medium">{m.requester.name}</span>
+                  <Stars value={m.requester.rating} size={12} />
+                  {m.requester.reviewCount > 0 && (
+                    <span className="text-xs text-muted-foreground">({m.requester.reviewCount})</span>
+                  )}
+                </button>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Drop-off is shown as an area near {m.dropoffCity}. You'll get the exact address after you accept.
+              </p>
               <div className="flex flex-wrap gap-2">
                 <Badge variant={m.fit === "on_route" ? "default" : "secondary"}>{fitLabel[m.fit] ?? m.fit}</Badge>
                 <Badge variant="outline">+{m.detourMiles} mi, about {m.detourMinutes} min extra</Badge>
@@ -98,6 +120,7 @@ export function DriverMatches({ profileId }: { profileId: string }) {
                     pickupLabel={m.pickupCity}
                     dropoffLabel={m.dropoffCity}
                     routes={[m.route]}
+                    dropoffApproximate
                     label={`Map of your route from ${m.route.from} to ${m.route.to} with a stop to carry ${m.itemDescription} from ${m.pickupCity} to ${m.dropoffCity}`}
                   />
                   <MapLegend />
@@ -126,6 +149,7 @@ export function DriverMatches({ profileId }: { profileId: string }) {
           </Card>
         ))
       )}
+      <ProfileDialog kind="customer" id={customer} open={Boolean(customer)} onOpenChange={(o) => !o && setCustomer(null)} />
     </div>
   );
 }

@@ -6,6 +6,7 @@ type SessionResponse = {
   isAuthenticated: boolean;
   user: User | null;
   authMethod: 'email' | 'replit_oauth' | null;
+  viewingAs?: boolean;
 };
 
 export function useAuth() {
@@ -19,6 +20,7 @@ export function useAuth() {
     isLoading,
     isAuthenticated: data?.isAuthenticated ?? false,
     authMethod: data?.authMethod ?? null,
+    viewingAs: data?.viewingAs ?? false,
   };
 }
 

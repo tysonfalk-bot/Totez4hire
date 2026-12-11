@@ -1,4 +1,4 @@
-import { MapContainer, TileLayer, Polyline, CircleMarker, Tooltip } from "react-leaflet";
+import { MapContainer, TileLayer, Polyline, CircleMarker, Circle, Tooltip } from "react-leaflet";
 import type { LatLngBoundsExpression, LatLngExpression } from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -18,6 +18,7 @@ export function MatchMap({
   routes = [],
   height = 220,
   label,
+  dropoffApproximate = false,
 }: {
   pickup: LatLng;
   dropoff: LatLng;
@@ -26,6 +27,7 @@ export function MatchMap({
   routes?: MatchRoute[];
   height?: number;
   label: string;
+  dropoffApproximate?: boolean;
 }) {
   const pts: LatLng[] = [pickup, dropoff, ...routes.flatMap((r) => [r.start, r.end])];
   const lats = pts.map((p) => p.lat);
@@ -68,9 +70,15 @@ export function MatchMap({
         <CircleMarker center={ll(pickup)} radius={7} pathOptions={{ color: "#15803d", fillColor: "#22c55e", fillOpacity: 1 }}>
           <Tooltip>Pickup{pickupLabel ? `: ${pickupLabel}` : ""}</Tooltip>
         </CircleMarker>
-        <CircleMarker center={ll(dropoff)} radius={7} pathOptions={{ color: "#b91c1c", fillColor: "#ef4444", fillOpacity: 1 }}>
-          <Tooltip>Drop-off{dropoffLabel ? `: ${dropoffLabel}` : ""}</Tooltip>
-        </CircleMarker>
+        {dropoffApproximate ? (
+          <Circle center={ll(dropoff)} radius={5000} pathOptions={{ color: "#b91c1c", fillColor: "#ef4444", fillOpacity: 0.25 }}>
+            <Tooltip>Drop-off area{dropoffLabel ? `: near ${dropoffLabel}` : ""} (exact spot after accepting)</Tooltip>
+          </Circle>
+        ) : (
+          <CircleMarker center={ll(dropoff)} radius={7} pathOptions={{ color: "#b91c1c", fillColor: "#ef4444", fillOpacity: 1 }}>
+            <Tooltip>Drop-off{dropoffLabel ? `: ${dropoffLabel}` : ""}</Tooltip>
+          </CircleMarker>
+        )}
       </MapContainer>
     </div>
   );

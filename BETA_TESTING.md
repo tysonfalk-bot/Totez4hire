@@ -49,7 +49,7 @@ Use a second browser, a private window, or a phone so you can be logged in as a 
 ## Test simulation (admins)
 
 At the top of the admin dashboard, press **Run test simulation**. It creates
-4 test customers and 12 online test drivers (password `BetaTest2026`, listed on screen) and 30 trips at
+4 test customers and 12 test drivers (password `BetaTest2026`, listed on screen) and 40 trips at
 every stage: open, accepted, picked up, on the way, delivered, confirmed with ratings, and cancelled,
 with chat messages and driver earnings history. Sign in as any of them to see the app from their side,
 or keep moving the open trips along yourself. Press it again to reset, or **Remove test data** to clear it.
@@ -61,3 +61,12 @@ or keep moving the open trips along yourself. Press it again to reset, or **Remo
 - **Customers:** each open request on **My Totes** shows how many drivers already drive that way, who they are,
   a suggested price range, and a map of their routes. Once a driver accepts, it shows your driver's route.
 - **Admins:** the **Matches** tab lists every open request with its best drivers and the money on both sides.
+
+## Profiles, previews and the routes map
+
+- **View as:** after running the test simulation, press **View as** next to any test account to see exactly what that
+  driver or customer sees. A yellow banner at the top takes you back to admin.
+- **Profiles:** tap a driver or customer's name or photo to see their picture, reviews, vehicle and the routes they drive.
+  Locations stay approximate (town level) until a tote is accepted.
+- **Drivers on the Road** (menu): a map of drivers driving now, online, or planning trips, with where they're headed.
+  Pick your town to see who could come through and roughly when.

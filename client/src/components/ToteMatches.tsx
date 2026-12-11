@@ -3,10 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MatchMap, MapLegend, fitLabel, money, type MatchRoute } from "@/components/MatchMap";
+import { ProfileDialog, Stars } from "@/components/ProfileDialog";
 
 type DriverMatch = {
   driverProfileId: string;
   firstName: string;
+  name: string;
+  photo: string;
   rating: number | null;
   totesCompleted: number | null;
   vehicle: string | null;
@@ -37,6 +40,7 @@ type Result = {
  */
 export function ToteMatches({ toteId, assignedDriverId }: { toteId: string; assignedDriverId?: string | null }) {
   const [showMap, setShowMap] = useState(false);
+  const [profile, setProfile] = useState<string | null>(null);
   const { data, isLoading } = useQuery<Result>({ queryKey: [`/api/totes/${toteId}/matches`] });
 
   if (isLoading) return <p role="status" className="text-sm text-muted-foreground">Checking drivers on this route…</p>;
@@ -76,20 +80,33 @@ export function ToteMatches({ toteId, assignedDriverId }: { toteId: string; assi
       {shown.length > 0 && (
         <ul className="space-y-2">
           {shown.map((d) => (
-            <li key={d.driverProfileId} className="text-sm flex flex-wrap items-center gap-2">
-              <span className="font-medium">{d.firstName}</span>
-              {d.online && <Badge variant="default">Online</Badge>}
-              <span className="text-muted-foreground">
-                {d.route.from} to {d.route.to}
-                {d.vehicle ? ` · ${d.vehicle}` : ""}
-                {d.rating ? ` · ${Number(d.rating).toFixed(1)}★` : ""}
-              </span>
-              <Badge variant="outline">{fitLabel[d.fit] ?? d.fit}, +{d.detourMiles} mi</Badge>
+            <li key={d.driverProfileId}>
+              <button
+                onClick={() => setProfile(d.driverProfileId)}
+                className="w-full text-left text-sm flex items-start gap-3 rounded-md hover:bg-muted p-2 -mx-2"
+                aria-label={`Open ${d.name}'s profile`}
+                data-testid={`button-driver-profile-${d.driverProfileId}`}
+              >
+                <img src={d.photo} alt="" className="h-10 w-10 rounded-full border flex-shrink-0" />
+                <span className="min-w-0 flex-1 space-y-0.5">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium">{d.name}</span>
+                    <Stars value={d.rating} size={12} />
+                    {d.online && <Badge variant="default">Online</Badge>}
+                  </span>
+                  <span className="block text-muted-foreground">
+                    {d.route.from} to {d.route.to}
+                    {d.vehicle ? ` · ${d.vehicle}` : ""}
+                  </span>
+                  <Badge variant="outline">{fitLabel[d.fit] ?? d.fit}, +{d.detourMiles} mi</Badge>
+                </span>
+              </button>
             </li>
           ))}
         </ul>
       )}
 
+      <div className="flex flex-wrap gap-2">
       <Button
         size="sm"
         variant="outline"
@@ -99,6 +116,14 @@ export function ToteMatches({ toteId, assignedDriverId }: { toteId: string; assi
       >
         {showMap ? "Hide map" : drivers.length ? "Show routes on map" : "Show trip on map"}
       </Button>
+      {!assignedDriverId && (
+        <Button size="sm" variant="ghost" asChild>
+          <a href={`/routes?town=${encodeURIComponent(tote.pickupCity)}`} data-testid={`link-routes-${toteId}`}>
+            Drivers heading to {tote.pickupCity.replace(/, NV$/, "")}
+          </a>
+        </Button>
+      )}
+      </div>
       {showMap && (
         <div className="space-y-2">
           <MatchMap
@@ -112,6 +137,7 @@ export function ToteMatches({ toteId, assignedDriverId }: { toteId: string; assi
           {shown.length > 0 && <MapLegend />}
         </div>
       )}
+      <ProfileDialog kind="driver" id={profile} open={Boolean(profile)} onOpenChange={(o) => !o && setProfile(null)} />
     </section>
   );
 }

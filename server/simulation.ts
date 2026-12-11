@@ -17,6 +17,7 @@ import {
   deliveryHistory,
 } from "@shared/schema";
 import { lookupNevadaTown } from "./nevadaTowns";
+import { avatarUrl } from "./avatars";
 
 export const SIM_PASSWORD = "BetaTest2026";
 
@@ -86,7 +87,34 @@ const trips: Array<[number, number | null, Stage, string, string, string, string
   [3, null, "open", "Henderson, NV", "Tonopah, NV", "Solar panel (1)", "large", 60, 0],
   [2, null, "open", "Reno, NV", "Elko, NV", "Desktop computer", "medium", 45, 0],
   [0, null, "open", "Carson City, NV", "Reno, NV", "Return package to the UPS store", "small", 0, 0],
+  // Past trips so every driver has reviews
+  [0, 4, "confirmed", "Reno, NV", "Carson City, NV", "Office chair", "large", 25, 12],
+  [1, 5, "confirmed", "Reno, NV", "Fernley, NV", "Groceries from WinCo", "medium", 20, 10],
+  [2, 6, "confirmed", "Las Vegas, NV", "Ely, NV", "Replacement tractor part", "medium", 70, 14],
+  [3, 7, "confirmed", "Las Vegas, NV", "Pahrump, NV", "Baby crib (boxed)", "large", 35, 7],
+  [0, 8, "confirmed", "Carson City, NV", "Hawthorne, NV", "Medical supplies", "small", 30, 11],
+  [1, 9, "confirmed", "Las Vegas, NV", "Mesquite, NV", "Flat-screen TV", "large", 40, 9],
+  [2, 10, "confirmed", "Elko, NV", "Battle Mountain, NV", "Work boots and gear", "medium", 20, 13],
+  [3, 11, "confirmed", "Reno, NV", "Yerington, NV", "Chicken feed (4 bags)", "bulky", 35, 8],
+  [1, 4, "confirmed", "Carson City, NV", "Reno, NV", "Passport documents (sealed)", "small", 15, 5],
+  [2, 6, "confirmed", "Ely, NV", "Las Vegas, NV", "Return to Costco", "medium", 50, 6],
   [3, null, "open", "Las Vegas, NV", "Caliente, NV", "Water heater", "bulky", 0, 0],
+];
+
+const driverReviews = [
+  "Smooth delivery, would use again.",
+  "Texted me when they picked it up and when they were close. Item arrived perfect.",
+  "Saved me a 3 hour round trip. Friendly and right on time.",
+  "Handled my fragile box with care. Highly recommend.",
+  "Great communication, dropped it right where I asked.",
+  "Was already heading my way and got it to me the same day. Fantastic.",
+  "Super reliable. This is my go-to driver now.",
+];
+const customerReviews = [
+  "Easy pickup, clear instructions.",
+  "Item was ready and well packed. Pleasant to work with.",
+  "Quick to respond and paid right away.",
+  "Great directions to the drop-off. Would carry for them again.",
 ];
 
 const chat: Record<Stage, Array<["c" | "d", string]>> = {
@@ -98,6 +126,14 @@ const chat: Record<Stage, Array<["c" | "d", string]>> = {
   delivered: [["d", "Dropped off at your front porch. Photo attached in the app."], ["c", "Got the notification, checking now."]],
   confirmed: [["d", "Delivered! Left it by the door as you asked."], ["c", "Got it, everything looks great. Thanks so much!"]],
 };
+
+/** Driving now (left 20 to 60 minutes ago), leaving in a few hours, or planned for tomorrow. */
+function departureFor(i: number, now: number) {
+  const hour = 60 * 60 * 1000;
+  if (i % 3 === 0) return new Date(now - (20 + (i * 7) % 40) * 60 * 1000);
+  if (i % 3 === 1) return new Date(now + (1 + (i % 4)) * hour);
+  return new Date(now + (18 + (i % 5) * 2) * hour);
+}
 
 function coords(place: string) {
   return lookupNevadaTown(place) ?? { lat: 39.5296, lng: -119.8138 };
@@ -143,7 +179,7 @@ export async function runSimulation() {
   for (const c of customers) {
     await db.insert(users).values({
       id: c.id, email: c.email, firstName: c.firstName, lastName: c.lastName,
-      passwordHash, emailVerified: true, isDriver: false,
+      passwordHash, emailVerified: true, isDriver: false, profileImageUrl: avatarUrl(c.id),
     });
   }
 
@@ -156,14 +192,14 @@ export async function runSimulation() {
     const vehicleId = `${d.id}-vehicle`;
     await db.insert(users).values({
       id: userId, email: d.email, firstName: d.firstName, lastName: d.lastName,
-      passwordHash, emailVerified: true, isDriver: true,
+      passwordHash, emailVerified: true, isDriver: true, profileImageUrl: avatarUrl(profileId),
     });
     await db.insert(driverProfiles).values({
       id: profileId,
       userId,
       vehicleInfo: `${d.vehicle.year} ${d.vehicle.make} ${d.vehicle.model}`,
       phoneNumber: `775-555-01${10 + i}`,
-      profilePhotoUrl: placeholderPhoto,
+      profilePhotoUrl: avatarUrl(profileId),
       licensePhotoFrontUrl: placeholderPhoto,
       licensePhotoBackUrl: placeholderPhoto,
       verificationPhotoUrl: placeholderPhoto,
@@ -188,13 +224,13 @@ export async function runSimulation() {
       id: `${d.id}-route`, driverId: profileId, routeType: "regular", vehicleId,
       startLocation: d.route[0], startLat: a.lat, startLng: a.lng,
       endLocation: d.route[1], endLat: b.lat, endLng: b.lng,
-      departureAt: new Date(now + 2 * 60 * 60 * 1000), isActive: true,
+      departureAt: departureFor(i, now), isActive: true,
     } as any);
     // Show every test driver as online, positioned at the start of their route.
     // The heartbeat is set ahead so they stay online for the life of the test data.
     await db.execute(sql`
       INSERT INTO driver_presence (driver_profile_id, status, pickup_radius_miles, last_heartbeat_at)
-      VALUES (${profileId}, ${i % 3 === 0 ? "actively_driving" : "open_for_deliveries"}, 30, now() + interval '30 days')
+      VALUES (${profileId}, ${i % 3 === 0 ? "actively_driving" : i % 3 === 1 ? "open_for_deliveries" : "offline"}, 30, now() + interval '30 days')
     `);
     await db.execute(sql`
       INSERT INTO driver_location_snapshots (driver_profile_id, latitude, longitude, updated_at)
@@ -281,12 +317,12 @@ export async function runSimulation() {
       if (reached("confirmed")) {
         await db.insert(ratings).values({
           toteId: id, raterId: c.id, rateeId: driverUserId, stars: n % 3 === 0 ? 4 : 5,
-          positiveAttributes: ["timely", "friendly", "careful"],
-          comment: "Smooth delivery, would use again.", createdAt: t(5),
+          positiveAttributes: [["timely", "friendly"], ["careful", "great communication"], ["on time", "careful", "friendly"]][n % 3],
+          comment: driverReviews[n % driverReviews.length], createdAt: t(5),
         });
         await db.insert(ratings).values({
           toteId: id, raterId: driverUserId, rateeId: c.id, stars: 5,
-          positiveAttributes: ["responsive"], comment: "Easy pickup, clear instructions.", createdAt: t(5),
+          positiveAttributes: ["responsive"], comment: customerReviews[n % customerReviews.length], createdAt: t(5),
         });
       }
     }
@@ -311,8 +347,8 @@ export async function simulationStatus() {
 function simulationSummary(counts: Record<string, number>) {
   return {
     password: SIM_PASSWORD,
-    customers: customers.map((c) => ({ name: `${c.firstName} ${c.lastName}`, email: c.email })),
-    drivers: drivers.map((d) => ({ name: `${d.firstName} ${d.lastName}`, email: d.email, route: d.route.join(" to ") })),
+    customers: customers.map((c) => ({ userId: c.id, name: `${c.firstName} ${c.lastName}`, email: c.email, photo: avatarUrl(c.id) })),
+    drivers: drivers.map((d) => ({ userId: `${d.id}-user`, profileId: d.id, name: `${d.firstName} ${d.lastName}`, email: d.email, route: d.route.join(" to "), photo: avatarUrl(d.id) })),
     trips: counts,
   };
 }

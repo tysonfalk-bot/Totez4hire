@@ -94,6 +94,17 @@ export function SimulationCard() {
     }
   }
 
+  async function viewAs(userId: string) {
+    try {
+      const res = await apiRequest("POST", "/api/admin/view-as", { userId });
+      const data = await res.json();
+      queryClient.clear();
+      window.location.href = data.redirect;
+    } catch (e: any) {
+      toast({ title: "Couldn't switch", description: e.message, variant: "destructive" });
+    }
+  }
+
   async function clearSim() {
     setSimBusy(true);
     try {
@@ -113,7 +124,7 @@ export function SimulationCard() {
         <CardContent className="space-y-3 py-4">
           <h2 className="text-base font-semibold">Test simulation</h2>
           <p className="text-sm text-muted-foreground">
-            Creates 4 test customers and 12 test drivers (all shown online), plus 30 trips: 18 open requests ready to match, and the rest at every stage: accepted,
+            Creates 4 test customers and 12 test drivers (some driving now, some online, some planning trips), plus 40 trips: 18 open requests ready to match, and the rest at every stage: accepted,
             picked up, on the way, delivered, confirmed with ratings, and cancelled. Running it again resets it.
           </p>
           <div className="flex flex-wrap gap-2">
@@ -132,16 +143,19 @@ export function SimulationCard() {
               <p>
                 Every test account uses the password <strong>{sim.password}</strong>.
               </p>
-              <p className="font-medium">Customers</p>
-              <ul className="list-disc pl-5">
+              <p className="text-muted-foreground">
+                Press <strong>View as</strong> to see that person's screens. A banner at the top lets you come back here.
+              </p>
+              <p className="font-medium pt-1">Customers</p>
+              <ul className="space-y-2">
                 {sim.customers.map((c: any) => (
-                  <li key={c.email}>{c.name}: {c.email}</li>
+                  <AccountRow key={c.email} person={c} onView={() => viewAs(c.userId)} busy={simBusy} />
                 ))}
               </ul>
-              <p className="font-medium">Drivers</p>
-              <ul className="list-disc pl-5">
+              <p className="font-medium pt-1">Drivers</p>
+              <ul className="space-y-2">
                 {sim.drivers.map((d: any) => (
-                  <li key={d.email}>{d.name}: {d.email} ({d.route})</li>
+                  <AccountRow key={d.email} person={d} detail={d.route} onView={() => viewAs(d.userId)} busy={simBusy} />
                 ))}
               </ul>
             </div>
@@ -149,5 +163,23 @@ export function SimulationCard() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+function AccountRow({ person, detail, onView, busy }: { person: any; detail?: string; onView: () => void; busy: boolean }) {
+  return (
+    <li className="flex items-center gap-3">
+      <img src={person.photo} alt="" className="h-9 w-9 rounded-full border flex-shrink-0" />
+      <div className="min-w-0 flex-1">
+        <p className="font-medium leading-tight">{person.name}</p>
+        <p className="text-xs text-muted-foreground break-all">
+          {person.email}
+          {detail ? ` · ${detail}` : ""}
+        </p>
+      </div>
+      <Button size="sm" variant="outline" onClick={onView} disabled={busy} data-testid={`button-view-as-${person.userId}`}>
+        View as
+      </Button>
+    </li>
   );
 }

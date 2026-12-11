@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import backgroundImage from "@assets/nevada-night-stars.jpg";
+import backgroundImage from "@assets/t4h-rainbow-highway.jpg";
 
 export function CTASection() {
   return (

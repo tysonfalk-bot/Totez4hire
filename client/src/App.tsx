@@ -19,6 +19,8 @@ import AdminLogin from "@/pages/AdminLogin";
 import NotFound from "@/pages/not-found";
 import { FeedbackButton } from "@/components/FeedbackButton";
 import MyTotes from "@/pages/MyTotes";
+import RoutesMap from "@/pages/RoutesMap";
+import { ViewAsBanner } from "@/components/ViewAsBanner";
 
 const RequestDelivery = lazy(() => import("@/pages/RequestDelivery"));
 
@@ -70,6 +72,7 @@ function Router() {
         <Route path="/request" component={RequestDelivery} />
         <Route path="/requests" component={UnifiedMap} />
         <Route path="/my-totes" component={MyTotes} />
+        <Route path="/routes" component={RoutesMap} />
         <Route path="/drivers" component={BrowseDriversMap} />
         <Route path="/driver/register" component={DriverOnboarding} />
         <Route path="/driver/dashboard" component={DriverDashboard} />
@@ -89,6 +92,7 @@ function App() {
       <ThemeProvider>
         <TooltipProvider>
           <a href="#main-content" className="skip-link">Skip to main content</a>
+          <ViewAsBanner />
           <RouteFocus />
           <Toaster />
           <Router />

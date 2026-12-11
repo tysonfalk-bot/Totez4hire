@@ -21,7 +21,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import logoImage from "@assets/file_0000000061d861f5886ba831b560f9fa_1760687507684.png";
+import { Logo } from "@/components/Logo";
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
@@ -65,6 +65,14 @@ export function Navbar() {
       >
         Browse Drivers
       </Link>
+      <Link
+        href="/routes"
+        className="text-sm font-medium hover:text-primary transition-colors"
+        onClick={() => setOpen(false)}
+        data-testid="link-routes-map"
+      >
+        Drivers on the Road
+      </Link>
       {isAuthenticated && (
         <Link
           href="/my-totes"
@@ -100,8 +108,8 @@ export function Navbar() {
     <nav aria-label="Main" className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity" data-testid="link-logo-home">
-          <img src={logoImage} alt="Totes4Hire" className="h-12 w-auto object-contain" />
-          <span className="font-bold text-lg">Totes4Hire</span>
+          <Logo size={40} />
+          <span className="sr-only">Totes4Hire home</span>
         </Link>
 
         <div className="hidden md:flex items-center gap-6">

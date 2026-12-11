@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import heroImage from "@assets/nevada-sunset-road.jpg";
+import heroImage from "@assets/t4h-hero-dashboard-road.jpg";
 
 export function HeroSection() {
   return (

@@ -2,7 +2,7 @@ import { DollarSign, Car, Heart } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import backgroundImage from "@assets/nevada-mountain-curve.jpg";
+import backgroundImage from "@assets/t4h-snowy-mountains.jpg";
 
 const driverBenefits = [
   {

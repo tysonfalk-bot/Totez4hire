@@ -58,11 +58,12 @@ export function FeedbackButton() {
     <>
       <Button
         onClick={() => setOpen(true)}
-        className="fixed bottom-4 left-4 z-[1100] shadow-lg rounded-full"
+        className="fixed bottom-3 right-3 sm:bottom-4 sm:left-4 sm:right-auto z-[1100] shadow-lg rounded-full h-11 w-11 p-0 sm:h-9 sm:w-auto sm:px-4 opacity-90 hover:opacity-100"
+        aria-label="Send feedback"
         data-testid="button-feedback"
       >
-        <MessageCircleHeart className="h-4 w-4 mr-2" aria-hidden="true" />
-        Feedback
+        <MessageCircleHeart className="h-5 w-5 sm:h-4 sm:w-4 sm:mr-2" aria-hidden="true" />
+        <span className="hidden sm:inline">Feedback</span>
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

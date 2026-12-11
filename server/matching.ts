@@ -5,6 +5,7 @@
 // enough for ranking and estimates; the map shows the real road route when it can.
 import { sql } from "drizzle-orm";
 import { db } from "./db";
+import { avatarUrl } from "./avatars";
 
 const ROAD_FACTOR = 1.25;
 const AVG_MPH = 55;
@@ -12,7 +13,7 @@ const GAS_COST_PER_MILE = 0.2; // about $4/gal at 20 mpg
 
 type LatLng = { lat: number; lng: number };
 
-function miles(a: LatLng, b: LatLng) {
+export function miles(a: LatLng, b: LatLng) {
   const R = 3958.8;
   const dLat = ((b.lat - a.lat) * Math.PI) / 180;
   const dLng = ((b.lng - a.lng) * Math.PI) / 180;
@@ -83,7 +84,8 @@ async function activeRoutes() {
   const r = await db.execute(sql`
     SELECT r.id AS route_id, r.driver_id, r.start_location, r.start_lat, r.start_lng,
            r.end_location, r.end_lat, r.end_lng, r.departure_at,
-           p.user_id, p.rating, p.totes_completed, u.first_name,
+           p.user_id, p.totes_completed, p.profile_photo_url, u.first_name, u.last_name,
+           (SELECT round(avg(stars)::numeric, 1)::float FROM ratings WHERE ratee_id = p.user_id) AS rating,
            (SELECT vehicle_type FROM driver_vehicles v WHERE v.driver_profile_id = p.id LIMIT 1) AS vehicle_type,
            (SELECT concat(year, ' ', make, ' ', model) FROM driver_vehicles v WHERE v.driver_profile_id = p.id LIMIT 1) AS vehicle,
            pr.status AS presence_status, pr.last_heartbeat_at
@@ -107,8 +109,12 @@ async function openTotes(extra = sql``) {
   const r = await db.execute(sql`
     SELECT t.id, t.requester_id, t.item_description, t.item_size, t.urgency, t.payment_amount,
            t.pickup_city, t.pickup_lat, t.pickup_lng, t.dropoff_city, t.dropoff_lat, t.dropoff_lng,
-           t.pickup_time_range, t.created_at
+           t.pickup_time_range, t.created_at,
+           ru.first_name AS requester_first, ru.last_name AS requester_last, ru.profile_image_url AS requester_photo,
+           (SELECT avg(stars)::float FROM ratings WHERE ratee_id = t.requester_id) AS requester_rating,
+           (SELECT count(*)::int FROM ratings WHERE ratee_id = t.requester_id) AS requester_reviews
     FROM totes t
+    LEFT JOIN users ru ON ru.id = t.requester_id
     WHERE ${OPEN} AND t.pickup_lat IS NOT NULL AND t.dropoff_lat IS NOT NULL ${extra}
     ORDER BY t.created_at DESC
   `);
@@ -119,7 +125,7 @@ function toteSummary(t: any, exactDropoff: boolean) {
   const pickup = { lat: Number(t.pickup_lat), lng: Number(t.pickup_lng) };
   const dropoff = { lat: Number(t.dropoff_lat), lng: Number(t.dropoff_lng) };
   const tripMiles = Math.round(miles(pickup, dropoff));
-  const round = (n: number) => Math.round(n * 100) / 100; // about half a mile, until accepted
+  const round = (n: number) => Math.round(n * 20) / 20; // about 3 miles, until accepted
   return {
     id: t.id,
     itemDescription: t.item_description,
@@ -133,13 +139,28 @@ function toteSummary(t: any, exactDropoff: boolean) {
     dropoff: exactDropoff ? dropoff : { lat: round(dropoff.lat), lng: round(dropoff.lng) },
     tripMiles,
     price: suggestedPrice(tripMiles, t.item_size),
+    dropoffApproximate: !exactDropoff,
+    requester: t.requester_id
+      ? {
+          id: t.requester_id,
+          name: [t.requester_first || "Member", t.requester_last ? `${t.requester_last[0]}.` : ""].filter(Boolean).join(" "),
+          photo: photoOrAvatar(t.requester_photo, t.requester_id),
+          rating: t.requester_rating ? Math.round(t.requester_rating * 10) / 10 : null,
+          reviewCount: t.requester_reviews ?? 0,
+        }
+      : null,
   };
 }
+
+const photoOrAvatar = (url: string | null | undefined, seed: string) =>
+  url && (url.startsWith("/objects/") || url.startsWith("/avatars/") || url.startsWith("https://")) ? url : avatarUrl(seed);
 
 function driverSummary(row: any, fit: RouteFit) {
   return {
     driverProfileId: row.driver_id,
     firstName: row.first_name,
+    name: [row.first_name || "Driver", row.last_name ? `${row.last_name[0]}.` : ""].filter(Boolean).join(" "),
+    photo: photoOrAvatar(row.profile_photo_url, row.driver_id),
     rating: row.rating,
     totesCompleted: row.totes_completed,
     vehicle: row.vehicle,

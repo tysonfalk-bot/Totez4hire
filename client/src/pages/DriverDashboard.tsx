@@ -703,7 +703,7 @@ export default function DriverDashboard() {
           </div>
 
           {/* Main Content: Tabs */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-2 order-1 lg:order-2">
             <Tabs defaultValue="matches" className="space-y-4">
               <TabsList className="grid w-full grid-cols-3 sm:grid-cols-5 h-auto">
                 <TabsTrigger value="matches" data-testid="tab-matches">
