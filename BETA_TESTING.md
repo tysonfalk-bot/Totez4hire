@@ -48,7 +48,7 @@ Use a second browser, a private window, or a phone so you can be logged in as a 
 
 ## Test simulation (admins)
 
-On the admin dashboard, open **Beta feedback** and press **Run test simulation**. It creates
+At the top of the admin dashboard, press **Run test simulation**. It creates
 4 test customers and 12 online test drivers (password `BetaTest2026`, listed on screen) and 30 trips at
 every stage: open, accepted, picked up, on the way, delivered, confirmed with ratings, and cancelled,
 with chat messages and driver earnings history. Sign in as any of them to see the app from their side,

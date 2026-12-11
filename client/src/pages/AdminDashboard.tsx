@@ -5,6 +5,7 @@ import { Navbar } from "@/components/Navbar";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AdminMatchesPanel } from "@/components/AdminMatchesPanel";
+import { SimulationCard } from "@/components/AdminFeedbackPanel";
 import { AdminFeedbackPanel } from "@/components/AdminFeedbackPanel";
 import { MessageCircleHeart, Route } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -124,6 +125,10 @@ export default function AdminDashboard() {
             <h1 className="text-3xl font-bold" data-testid="heading-admin-dashboard">Admin Dashboard</h1>
           </div>
           <p className="text-muted-foreground">Manage delivery requests, scheduled deliveries, and disputes</p>
+        </div>
+
+        <div className="mb-6">
+          <SimulationCard />
         </div>
 
         <Tabs defaultValue="requests" className="space-y-6">
