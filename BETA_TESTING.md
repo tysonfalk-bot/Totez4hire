@@ -49,7 +49,15 @@ Use a second browser, a private window, or a phone so you can be logged in as a 
 ## Test simulation (admins)
 
 On the admin dashboard, open **Beta feedback** and press **Run test simulation**. It creates
-4 test customers and 4 test drivers (password `BetaTest2026`, listed on screen) and 16 trips at
+4 test customers and 12 online test drivers (password `BetaTest2026`, listed on screen) and 30 trips at
 every stage: open, accepted, picked up, on the way, delivered, confirmed with ratings, and cancelled,
 with chat messages and driver earnings history. Sign in as any of them to see the app from their side,
 or keep moving the open trips along yourself. Press it again to reset, or **Remove test data** to clear it.
+
+## Matching drivers and requests
+
+- **Drivers:** the Driver Dashboard opens on **Matches**: open requests that fit your route, with the extra miles,
+  the pay (offered or suggested), what's left after gas, and a map of your route with the stop. Press **Accept** to take one.
+- **Customers:** each open request on **My Totes** shows how many drivers already drive that way, who they are,
+  a suggested price range, and a map of their routes. Once a driver accepts, it shows your driver's route.
+- **Admins:** the **Matches** tab lists every open request with its best drivers and the money on both sides.

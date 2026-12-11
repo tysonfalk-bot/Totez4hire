@@ -16,6 +16,7 @@ import { checkRateLimit, recordFailedAttempt, clearAttempts } from "./authRateLi
 import { searchLocations, geocodeAddress } from "./locationSearchService";
 import { seedNevadaTestData } from "./nevadaTestData";
 import { runSimulation, clearSimulation, simulationStatus } from "./simulation";
+import { matchDriversForTote, matchRequestsForDriver, allMatches } from "./matching";
 import { calculateRoute } from "./utils/mapbox";
 import { validateAndNormalizeCoordinates } from "./utils/coordinates";
 import { z } from "zod";
@@ -864,7 +865,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // Generate and persist preview coordinates if they don't exist
     let updateData: any = {
       driverId,
-      status: "accepted"
+      status: "accepted",
+      toteStatus: "driver_accepted",
+      acceptedAt: new Date(),
     };
     
     if (!tote.dropoffPreviewLat || !tote.dropoffPreviewLng) {
@@ -2385,6 +2388,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const [row] = await db.update(feedbackTable).set({ status }).where(eq(feedbackTable.id, req.params.id)).returning();
     if (!row) return res.status(404).json({ error: "Not found" });
     res.json(row);
+  });
+
+  // Matching: drivers whose routes fit a request, and requests that fit a driver's routes
+  app.get("/api/totes/:id/matches", async (req: any, res) => {
+    if (!req.session?.userId && !req.session?.isAdminAuthenticated) {
+      return res.status(401).json({ error: "Please sign in" });
+    }
+    const tote = await storage.getDeliveryRequest(req.params.id);
+    if (!tote) return res.status(404).json({ error: "Tote not found" });
+    if (!(await isToteParticipant(req, tote))) return res.status(403).json({ error: "Not your tote" });
+    const result = await matchDriversForTote(req.params.id);
+    if (!result) return res.json({ tote: null, drivers: [] });
+    res.json(result);
+  });
+  app.get("/api/driver/:profileId/matches", async (req: any, res) => {
+    const profile = await requireOwnDriverProfile(req, res, req.params.profileId);
+    if (!profile) return;
+    res.json(await matchRequestsForDriver(profile.id));
+  });
+  app.get("/api/admin/matches", isAdmin, async (_req, res) => {
+    res.json(await allMatches());
   });
 
   // Beta test simulation: test accounts plus trips at every stage

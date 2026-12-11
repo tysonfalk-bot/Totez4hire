@@ -32,6 +32,14 @@ const drivers = [
   { id: "sim-driver-2", firstName: "Jenna", lastName: "Brooks", email: "driver2@sim.totes4hire.test", home: "Winnemucca, NV", route: ["Winnemucca, NV", "Reno, NV"], vehicle: { make: "Subaru", model: "Outback", year: 2021, vehicleType: "suv" as const, color: "Green" } },
   { id: "sim-driver-3", firstName: "Tom", lastName: "Nakamura", email: "driver3@sim.totes4hire.test", home: "Elko, NV", route: ["Elko, NV", "Reno, NV"], vehicle: { make: "Toyota", model: "Camry", year: 2018, vehicleType: "sedan" as const, color: "Silver" } },
   { id: "sim-driver-4", firstName: "Lena", lastName: "Ortiz", email: "driver4@sim.totes4hire.test", home: "Las Vegas, NV", route: ["Las Vegas, NV", "Tonopah, NV"], vehicle: { make: "Chevrolet", model: "Silverado", year: 2020, vehicleType: "pickup" as const, color: "Black" } },
+  { id: "sim-driver-5", firstName: "Carlos", lastName: "Vega", email: "driver5@sim.totes4hire.test", home: "Carson City, NV", route: ["Carson City, NV", "Reno, NV"], vehicle: { make: "Honda", model: "CR-V", year: 2022, vehicleType: "suv" as const, color: "Blue" } },
+  { id: "sim-driver-6", firstName: "Maya", lastName: "Patel", email: "driver6@sim.totes4hire.test", home: "Fernley, NV", route: ["Fernley, NV", "Reno, NV"], vehicle: { make: "Toyota", model: "RAV4", year: 2020, vehicleType: "suv" as const, color: "Red" } },
+  { id: "sim-driver-7", firstName: "Bill", lastName: "Harper", email: "driver7@sim.totes4hire.test", home: "Ely, NV", route: ["Ely, NV", "Las Vegas, NV"], vehicle: { make: "Ram", model: "2500", year: 2017, vehicleType: "pickup" as const, color: "Gray" } },
+  { id: "sim-driver-8", firstName: "Sofia", lastName: "Reyes", email: "driver8@sim.totes4hire.test", home: "Pahrump, NV", route: ["Pahrump, NV", "Las Vegas, NV"], vehicle: { make: "Nissan", model: "Rogue", year: 2021, vehicleType: "suv" as const, color: "White" } },
+  { id: "sim-driver-9", firstName: "Gary", lastName: "Lund", email: "driver9@sim.totes4hire.test", home: "Hawthorne, NV", route: ["Hawthorne, NV", "Carson City, NV"], vehicle: { make: "Ford", model: "Ranger", year: 2019, vehicleType: "pickup" as const, color: "Tan" } },
+  { id: "sim-driver-10", firstName: "Aisha", lastName: "Grant", email: "driver10@sim.totes4hire.test", home: "Mesquite, NV", route: ["Mesquite, NV", "Las Vegas, NV"], vehicle: { make: "Kia", model: "Telluride", year: 2023, vehicleType: "suv" as const, color: "Black" } },
+  { id: "sim-driver-11", firstName: "Wes", lastName: "Dalton", email: "driver11@sim.totes4hire.test", home: "Battle Mountain, NV", route: ["Battle Mountain, NV", "Elko, NV"], vehicle: { make: "GMC", model: "Sierra", year: 2018, vehicleType: "pickup" as const, color: "Silver" } },
+  { id: "sim-driver-12", firstName: "Nora", lastName: "Quinn", email: "driver12@sim.totes4hire.test", home: "Yerington, NV", route: ["Yerington, NV", "Reno, NV"], vehicle: { make: "Ford", model: "Escape", year: 2016, vehicleType: "suv" as const, color: "Green" } },
 ];
 
 type Stage = "open" | "accepted" | "picked_up" | "in_transit" | "delivered" | "confirmed" | "cancelled";
@@ -64,6 +72,21 @@ const trips: Array<[number, number | null, Stage, string, string, string, string
   [2, null, "open", "Reno, NV", "Elko, NV", "Phone from the carrier store", "small", 20, 0],
   [3, null, "open", "Las Vegas, NV", "Beatty, NV", "Small bookshelf", "large", 40, 0],
   [3, 3, "cancelled", "Las Vegas, NV", "Tonopah, NV", "Couch (changed plans)", "bulky", 70, 3],
+  // More open requests along common routes, ready to be matched
+  [0, null, "open", "Reno, NV", "Fernley, NV", "Space heater from Home Depot", "medium", 20, 0],
+  [1, null, "open", "Reno, NV", "Carson City, NV", "Eyeglasses from the optometrist", "small", 15, 0],
+  [2, null, "open", "Reno, NV", "Battle Mountain, NV", "Truck battery", "medium", 40, 0],
+  [3, null, "open", "Las Vegas, NV", "Pahrump, NV", "Window AC unit", "large", 35, 0],
+  [3, null, "open", "Las Vegas, NV", "Ely, NV", "Generator (sealed box)", "bulky", 75, 0],
+  [0, null, "open", "Carson City, NV", "Hawthorne, NV", "Vet prescription for a dog", "small", 25, 0],
+  [1, null, "open", "Las Vegas, NV", "Mesquite, NV", "Two car seats", "medium", 30, 0],
+  [2, null, "open", "Elko, NV", "Battle Mountain, NV", "Box of school books", "medium", 20, 0],
+  [0, null, "open", "Reno, NV", "Yerington, NV", "Irrigation parts", "medium", 30, 0],
+  [1, null, "open", "Sparks, NV", "Fallon, NV", "Amazon locker pickup (2 boxes)", "medium", 25, 0],
+  [3, null, "open", "Henderson, NV", "Tonopah, NV", "Solar panel (1)", "large", 60, 0],
+  [2, null, "open", "Reno, NV", "Elko, NV", "Desktop computer", "medium", 45, 0],
+  [0, null, "open", "Carson City, NV", "Reno, NV", "Return package to the UPS store", "small", 0, 0],
+  [3, null, "open", "Las Vegas, NV", "Caliente, NV", "Water heater", "bulky", 0, 0],
 ];
 
 const chat: Record<Stage, Array<["c" | "d", string]>> = {
@@ -94,9 +117,14 @@ export async function clearSimulation() {
   await db.execute(sql`DELETE FROM ratings WHERE rater_id LIKE 'sim-%' OR ratee_id LIKE 'sim-%'`).catch(() => {});
   await db.execute(sql`DELETE FROM messages WHERE sender_id LIKE 'sim-%' OR recipient_id LIKE 'sim-%'`).catch(() => {});
   await db.execute(sql`DELETE FROM totes WHERE id LIKE 'sim-%'`);
+  // Real requests a tester accepted while signed in as a test driver go back to open.
+  await db.execute(sql`UPDATE totes SET driver_id = NULL, vehicle_id = NULL, status = 'open', tote_status = 'requested' WHERE driver_id LIKE 'sim-%'`);
+  await db.execute(sql`DELETE FROM delivery_history WHERE driver_id LIKE 'sim-%'`);
+  await db.execute(sql`DELETE FROM location_updates WHERE driver_id LIKE 'sim-%'`);
+  await db.execute(sql`DELETE FROM verification_photos WHERE driver_id LIKE 'sim-%'`).catch(() => {});
   await db.execute(sql`DELETE FROM driver_routes WHERE driver_id LIKE 'sim-%'`);
-  for (const t of ["driver_presence", "driver_location_snapshots"]) {
-    await db.execute(sql.raw(`DELETE FROM "${t}" WHERE driver_id LIKE 'sim-%'`)).catch(() => {});
+  for (const t of ["driver_presence", "driver_location_snapshots", "driver_filter_preferences"]) {
+    await db.execute(sql.raw(`DELETE FROM "${t}" WHERE driver_profile_id LIKE 'sim-%'`));
   }
   await db.execute(sql`DELETE FROM driver_vehicles WHERE driver_profile_id LIKE 'sim-%'`);
   await db.execute(sql`DELETE FROM driver_profiles WHERE id LIKE 'sim-%'`);
@@ -162,6 +190,16 @@ export async function runSimulation() {
       endLocation: d.route[1], endLat: b.lat, endLng: b.lng,
       departureAt: new Date(now + 2 * 60 * 60 * 1000), isActive: true,
     } as any);
+    // Show every test driver as online, positioned at the start of their route.
+    // The heartbeat is set ahead so they stay online for the life of the test data.
+    await db.execute(sql`
+      INSERT INTO driver_presence (driver_profile_id, status, pickup_radius_miles, last_heartbeat_at)
+      VALUES (${profileId}, ${i % 3 === 0 ? "actively_driving" : "open_for_deliveries"}, 30, now() + interval '30 days')
+    `);
+    await db.execute(sql`
+      INSERT INTO driver_location_snapshots (driver_profile_id, latitude, longitude, updated_at)
+      VALUES (${profileId}, ${a.lat + 0.01 * ((i % 5) - 2)}, ${a.lng + 0.01 * ((i % 4) - 1.5)}, now())
+    `);
     profileIds.push(profileId);
     vehicleIds.push(vehicleId);
   }
@@ -201,7 +239,7 @@ export async function runSimulation() {
       itemSize: size,
       urgency: "standard",
       pickupTimeRange: "Flexible, today or tomorrow",
-      paymentAmount: pay,
+      paymentAmount: pay > 0 ? pay : null,
       status: stage,
       toteStatus: stageToEnum[stage],
       driverId: d && stage !== "cancelled" ? d.id : null,

@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ChatDialog } from "@/components/ChatDialog";
 import { DisputeDialog } from "@/components/DisputeDialog";
+import { ToteMatches } from "@/components/ToteMatches";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -128,13 +129,19 @@ export default function MyTotes() {
                         </div>
                         <div>
                           <dt className="text-muted-foreground">Offered</dt>
-                          <dd className="font-medium">${Number(tote.paymentAmount || 0).toFixed(2)}</dd>
+                          <dd className="font-medium">{tote.paymentAmount ? `$${Number(tote.paymentAmount).toFixed(2)}` : "Suggested price"}</dd>
                         </div>
                         <div>
                           <dt className="text-muted-foreground">Driver</dt>
                           <dd className="font-medium">{tote.driverName || "Not yet assigned"}</dd>
                         </div>
                       </dl>
+                      {["open", "posted", "accepted", "picked_up", "in_transit"].includes(tote.status || "open") && (
+                        <ToteMatches
+                          toteId={tote.id}
+                          assignedDriverId={tote.status === "open" || tote.status === "posted" ? null : tote.driverId}
+                        />
+                      )}
                       <div className="flex flex-wrap gap-2 pt-1">
                         {tote.driverUserId && tote.status !== "cancelled" && (
                           <Button size="sm" variant="outline" onClick={() => setChatTote(tote)} data-testid={`button-message-driver-${tote.id}`}>

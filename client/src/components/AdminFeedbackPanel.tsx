@@ -64,7 +64,7 @@ export function AdminFeedbackPanel() {
         <CardContent className="space-y-3 py-4">
           <h2 className="text-base font-semibold">Test simulation</h2>
           <p className="text-sm text-muted-foreground">
-            Creates 4 test customers and 4 test drivers, plus 16 trips at every stage: open, accepted,
+            Creates 4 test customers and 12 test drivers (all shown online), plus 30 trips: 18 open requests ready to match, and the rest at every stage: accepted,
             picked up, on the way, delivered, confirmed with ratings, and cancelled. Running it again resets it.
           </p>
           <div className="flex flex-wrap gap-2">

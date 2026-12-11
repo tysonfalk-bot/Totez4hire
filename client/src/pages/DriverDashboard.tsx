@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DriverMatches } from "@/components/DriverMatches";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -703,8 +704,11 @@ export default function DriverDashboard() {
 
           {/* Main Content: Tabs */}
           <div className="lg:col-span-2">
-            <Tabs defaultValue="pickups" className="space-y-4">
-              <TabsList className="grid w-full grid-cols-4">
+            <Tabs defaultValue="matches" className="space-y-4">
+              <TabsList className="grid w-full grid-cols-3 sm:grid-cols-5 h-auto">
+                <TabsTrigger value="matches" data-testid="tab-matches">
+                  Matches
+                </TabsTrigger>
                 <TabsTrigger value="pickups" data-testid="tab-pickups">
                   Available ({availablePickups.length})
                 </TabsTrigger>
@@ -721,6 +725,14 @@ export default function DriverDashboard() {
                   History
                 </TabsTrigger>
               </TabsList>
+
+              <TabsContent value="matches" className="space-y-4">
+                {driverProfile?.id ? (
+                  <DriverMatches profileId={driverProfile.id} />
+                ) : (
+                  <p className="text-sm text-muted-foreground">Loading your profile…</p>
+                )}
+              </TabsContent>
 
               {/* Pickups Tab */}
               <TabsContent value="pickups" className="space-y-4">

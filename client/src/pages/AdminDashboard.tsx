@@ -4,8 +4,9 @@ import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { Navbar } from "@/components/Navbar";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AdminMatchesPanel } from "@/components/AdminMatchesPanel";
 import { AdminFeedbackPanel } from "@/components/AdminFeedbackPanel";
-import { MessageCircleHeart } from "lucide-react";
+import { MessageCircleHeart, Route } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -126,7 +127,7 @@ export default function AdminDashboard() {
         </div>
 
         <Tabs defaultValue="requests" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 h-auto">
+          <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 h-auto">
             <TabsTrigger value="requests" data-testid="tab-tote-requests">
               <Package className="h-4 w-4 mr-2" />
               Tote Requests ({requestedTotes.length})
@@ -139,11 +140,19 @@ export default function AdminDashboard() {
               <AlertTriangle className="h-4 w-4 mr-2" />
               Disputes ({filteredDisputes.length})
             </TabsTrigger>
+            <TabsTrigger value="matches" data-testid="tab-matches">
+              <Route className="h-4 w-4 mr-2" aria-hidden="true" />
+              Matches
+            </TabsTrigger>
             <TabsTrigger value="feedback" data-testid="tab-feedback">
               <MessageCircleHeart className="h-4 w-4 mr-2" aria-hidden="true" />
               Beta feedback
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="matches" className="space-y-4">
+            <AdminMatchesPanel />
+          </TabsContent>
 
           {/* Tote Requests Tab */}
           <TabsContent value="requests" className="space-y-4">
