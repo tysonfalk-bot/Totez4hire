@@ -1,0 +1,45 @@
+/* Markers and buttons for the 3D map */
+.t4h-map .maplibregl-ctrl-group { border-radius: 10px; }
+.t4h-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 34px; padding: 0 10px; border-radius: 9999px;
+  font-size: 13px; font-weight: 600; color: #0f172a;
+  background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(6px);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.6);
+}
+.t4h-chip:focus-visible, .t4h-mk:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+.t4h-mk { cursor: default; }
+button.t4h-mk { cursor: pointer; padding: 0; border: 0; background: none; }
+
+.t4h-mk-driver { width: 42px; height: 42px; z-index: 2; }
+.t4h-mk-driver img {
+  width: 42px; height: 42px; border-radius: 9999px; background: #fff; object-fit: cover;
+  border: 3px solid var(--c); box-shadow: 0 0 0 2px #fff, 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+.t4h-badge {
+  position: absolute; right: -6px; bottom: -4px; width: 24px; height: 24px; border-radius: 9999px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--c); color: #fff; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.t4h-live::before {
+  content: ""; position: absolute; inset: -6px; border-radius: 9999px; border: 3px solid var(--c);
+  animation: t4h-pulse 1.8s ease-out infinite;
+}
+@keyframes t4h-pulse { from { transform: scale(0.85); opacity: 0.9; } to { transform: scale(1.6); opacity: 0; } }
+
+.t4h-mk-town {
+  padding: 3px 9px; border-radius: 9999px; font-size: 12px; font-weight: 700; white-space: nowrap;
+  color: #fff; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); pointer-events: none;
+}
+.t4h-mk-me { width: 18px; height: 18px; border-radius: 9999px; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.3); }
+
+.t4h-pin {
+  display: flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  background: var(--c); border: 3px solid #fff; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+  color: #fff; font-weight: 800; font-size: 14px; margin-bottom: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) { .t4h-live::before { animation: none; } }
