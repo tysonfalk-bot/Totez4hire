@@ -95,10 +95,10 @@ export const driverProfiles = pgTable("driver_profiles", {
   vehicleInfo: text("vehicle_info").notNull(),
   phoneNumber: text("phone_number").notNull(), // REQUIRED for driver
   // Photo verification fields - REQUIRED for driver onboarding
-  profilePhotoUrl: text("profile_photo_url").notNull(), // PUBLIC - shown on driver listings
-  licensePhotoFrontUrl: text("license_photo_front_url").notNull(), // PRIVATE - verification only
-  licensePhotoBackUrl: text("license_photo_back_url").notNull(), // PRIVATE - verification only
-  verificationPhotoUrl: text("verification_photo_url").notNull(), // PRIVATE - selfie with license
+  profilePhotoUrl: text("profile_photo_url"), // PUBLIC - shown on driver listings
+  licensePhotoFrontUrl: text("license_photo_front_url"), // PRIVATE - verification only
+  licensePhotoBackUrl: text("license_photo_back_url"), // PRIVATE - verification only
+  verificationPhotoUrl: text("verification_photo_url"), // PRIVATE - selfie with license
   licenseVerified: boolean("license_verified").default(false),
   // Insurance acknowledgment - REQUIRED
   insuranceAcknowledged: boolean("insurance_acknowledged").notNull().default(false),
