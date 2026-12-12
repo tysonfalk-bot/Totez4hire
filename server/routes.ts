@@ -16,9 +16,10 @@ import { checkRateLimit, recordFailedAttempt, clearAttempts } from "./authRateLi
 import { searchLocations, geocodeAddress } from "./locationSearchService";
 import { seedNevadaTestData } from "./nevadaTestData";
 import { runSimulation, clearSimulation, simulationStatus } from "./simulation";
-import { matchDriversForTote, matchRequestsForDriver, allMatches } from "./matching";
+import { matchDriversForTote, matchRequestsForDriver, allMatches, miles, suggestedPrice } from "./matching";
 import { registerAvatarRoute } from "./avatars";
 import { driverPublicProfile, customerPublicProfile, routesMap, listNevadaTowns } from "./profiles";
+import { lookupNevadaTown } from "./nevadaTowns";
 import { calculateRoute } from "./utils/mapbox";
 import { validateAndNormalizeCoordinates } from "./utils/coordinates";
 import { z } from "zod";
@@ -849,6 +850,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const myProfile = await storage.getDriverProfile(req.session.userId);
     if (!myProfile) {
       return res.status(403).json({ error: "Register as a driver before accepting totes" });
+    }
+    if (!myProfile.licensePhotoFrontUrl || !myProfile.verificationPhotoUrl) {
+      return res.status(403).json({ error: "Finish your ID check (license photo and selfie) on your driver dashboard before accepting totes" });
     }
     const driverId = myProfile.id;
     
@@ -2251,6 +2255,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!driverProfile) {
         return res.status(400).json({ error: "Driver profile not found" });
       }
+      if (!driverProfile.licensePhotoFrontUrl || !driverProfile.verificationPhotoUrl) {
+        return res.status(403).json({ error: "Finish your ID check (license photo and selfie) on your driver dashboard before accepting totes" });
+      }
 
       // Update tote status to driver_accepted
       await storage.updateDeliveryRequest(toteId, {
@@ -2415,6 +2422,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   app.get("/api/towns", (_req, res) => {
     res.json(listNevadaTowns());
+  });
+  // Quick price idea for the tap-through request flow (town to town, by item size).
+  app.get("/api/price-estimate", (req, res) => {
+    const from = lookupNevadaTown(String(req.query.from || ""));
+    const to = lookupNevadaTown(String(req.query.to || ""));
+    const size = String(req.query.size || "medium");
+    if (!from || !to) return res.json({ ...suggestedPrice(30, size), miles: null });
+    const m = miles(from, to);
+    res.json({ ...suggestedPrice(m, size), miles: Math.round(m) });
   });
 
   // Admin "view as": sign in as a test account to see its screens, then come back.

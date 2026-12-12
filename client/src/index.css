@@ -358,3 +358,60 @@
 }
 
 [tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+
+/* ===== Tap-through flows (request + driver signup) ===== */
+@layer components {
+  .flow-screen { background: #0b1226; color-scheme: dark; }
+  .flow-bg {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(120% 60% at 100% 0%, rgba(249, 115, 22, 0.28), transparent 60%),
+      radial-gradient(90% 50% at 0% 100%, rgba(59, 130, 246, 0.25), transparent 60%),
+      linear-gradient(180deg, #0f1a3a 0%, #0b1226 55%, #0a0f1f 100%);
+  }
+  .flow-bg::after {
+    /* faint ridge line, a nod to the mountains in the logo */
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 38%;
+    background: linear-gradient(180deg, rgba(30, 41, 82, 0.9), rgba(10, 15, 31, 0.95));
+    clip-path: polygon(0 55%, 14% 35%, 26% 48%, 40% 22%, 56% 44%, 70% 30%, 84% 46%, 100% 32%, 100% 100%, 0 100%);
+    opacity: 0.7;
+  }
+  .flow-icon-btn {
+    height: 40px; width: 40px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.08); color: white; flex-shrink: 0;
+  }
+  .flow-icon-btn:hover { background: rgba(255, 255, 255, 0.16); }
+  .flow-chip {
+    display: flex; align-items: center; gap: 0.7rem; width: 100%; min-height: 52px;
+    border-radius: 1.1rem; background: rgba(255, 255, 255, 0.07); border: 1.5px solid rgba(255, 255, 255, 0.12);
+    color: white; transition: transform 120ms ease, background 150ms ease, border-color 150ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .flow-chip:hover { background: rgba(255, 255, 255, 0.11); }
+  .flow-chip:active { transform: scale(0.97); }
+  .flow-chip-on { background: rgba(249, 115, 22, 0.2); border-color: #fb923c; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18); }
+  .flow-pill {
+    padding: 0.45rem 0.85rem; border-radius: 9999px; font-size: 0.85rem; font-weight: 600;
+    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: rgba(255, 255, 255, 0.9);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .flow-pill:active { transform: scale(0.96); }
+  .flow-pill-on { background: #f97316; border-color: #fb923c; color: white; }
+  .flow-input {
+    width: 100%; height: 50px; padding: 0 1rem; border-radius: 0.9rem; font-size: 16px; /* 16px stops phone zoom */
+    background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.16); color: white;
+  }
+  .flow-input::placeholder { color: rgba(255, 255, 255, 0.45); }
+  .flow-input:focus { outline: none; border-color: #fb923c; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.25); }
+  .flow-primary {
+    width: 100%; height: 56px; border-radius: 9999px; font-weight: 800; font-size: 1.05rem;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    background: linear-gradient(90deg, #fbbf24, #f97316); color: #1a1205;
+    box-shadow: 0 10px 30px -10px rgba(249, 115, 22, 0.7);
+    transition: transform 120ms ease, opacity 150ms ease;
+  }
+  .flow-primary:active { transform: scale(0.98); }
+  .flow-primary:disabled { opacity: 0.4; box-shadow: none; }
+  .flow-screen :focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+  .flow-card { border-radius: 1.1rem; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); }
+}

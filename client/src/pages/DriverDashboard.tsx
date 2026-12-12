@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DriverIdCheck, needsIdCheck } from "@/components/DriverIdCheck";
 import { DriverMatches } from "@/components/DriverMatches";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -584,6 +585,8 @@ export default function DriverDashboard() {
             Manage your profile, routes, and delivery opportunities
           </p>
         </div>
+
+        {driverProfile && needsIdCheck(driverProfile) && <DriverIdCheck profile={driverProfile} />}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Sidebar: Current Route & Settings */}

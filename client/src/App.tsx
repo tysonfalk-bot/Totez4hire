@@ -23,6 +23,8 @@ import RoutesMap from "@/pages/RoutesMap";
 import { ViewAsBanner } from "@/components/ViewAsBanner";
 
 const RequestDelivery = lazy(() => import("@/pages/RequestDelivery"));
+const RequestFlow = lazy(() => import("@/pages/RequestFlow"));
+const DriverFlow = lazy(() => import("@/pages/DriverFlow"));
 
 const TITLES: Record<string, string> = {
   "/": "Totes4Hire - Rural Delivery Marketplace",
@@ -69,12 +71,14 @@ function Router() {
         <Route path="/" component={Landing} />
         <Route path="/signup" component={SignUp} />
         <Route path="/login" component={Login} />
-        <Route path="/request" component={RequestDelivery} />
+        <Route path="/request" component={RequestFlow} />
+        <Route path="/request/full" component={RequestDelivery} />
         <Route path="/requests" component={UnifiedMap} />
         <Route path="/my-totes" component={MyTotes} />
         <Route path="/routes" component={RoutesMap} />
         <Route path="/drivers" component={BrowseDriversMap} />
-        <Route path="/driver/register" component={DriverOnboarding} />
+        <Route path="/driver/register" component={DriverFlow} />
+        <Route path="/driver/register/full" component={DriverOnboarding} />
         <Route path="/driver/dashboard" component={DriverDashboard} />
         <Route path="/policies" component={TermsAndConditions} />
         <Route path="/admin/b3x/login" component={AdminLogin} />

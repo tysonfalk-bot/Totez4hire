@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { MessageCircleHeart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,6 +28,9 @@ export function FeedbackButton() {
   const [error, setError] = useState("");
   const { toast } = useToast();
   const { isAuthenticated } = useAuth();
+  const [location] = useLocation();
+  // The tap-through flows are full screen with a big button at the bottom, so the floating button is left out there.
+  const inFlow = location === "/request" || location === "/driver/register";
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -54,6 +58,7 @@ export function FeedbackButton() {
     }
   }
 
+  if (inFlow) return null;
   return (
     <>
       <Button
