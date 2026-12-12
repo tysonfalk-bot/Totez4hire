@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MapContainer, TileLayer, Polyline, Marker, Circle, Tooltip } from "react-leaflet";
 import L from "leaflet";
@@ -9,7 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ProfileDialog, Stars } from "@/components/ProfileDialog";
-import { Car, Truck, Clock } from "lucide-react";
+import { Car, Truck, Clock, Route } from "lucide-react";
+import { RouteMap3D, type GeoPoint, type SceneMarker, type SceneRoute } from "@/components/map3d";
 
 type LatLng = { lat: number; lng: number };
 type MapDriver = {
@@ -57,6 +58,19 @@ export default function RoutesMap() {
   const initialTown = new URLSearchParams(window.location.search).get("town") || "";
   const [town, setTown] = useState(initialTown);
   const [profile, setProfile] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [me, setMe] = useState<GeoPoint | null>(null);
+  const mapBox = useRef<HTMLDivElement>(null);
+
+  // Your own location is only used on your screen, to start the map where you are.
+  useEffect(() => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (p) => setMe({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      () => {},
+      { enableHighAccuracy: false, timeout: 6000, maximumAge: 10 * 60 * 1000 },
+    );
+  }, []);
   const { data: towns = [] } = useQuery<Array<{ name: string; lat: number; lng: number }>>({ queryKey: ["/api/towns"] });
   const { data, isLoading } = useQuery<{ town: (LatLng & { name: string }) | null; drivers: MapDriver[] }>({
     queryKey: [`/api/routes-map${town ? `?town=${encodeURIComponent(town)}` : ""}`],
@@ -73,6 +87,91 @@ export default function RoutesMap() {
     if (pts.length === 0) return L.latLngBounds([35.0, -120.0], [42.0, -114.0]);
     return L.latLngBounds(pts.map((p) => [p.lat, p.lng] as [number, number])).pad(0.1);
   }, [data, town]);
+
+  const shown = town ? reaching : drivers;
+  const scene = useMemo(() => {
+    const routes: SceneRoute[] = shown.map((d) => ({
+      id: d.driverProfileId,
+      color: stateColor[d.state],
+      waypoints: [d.route.start, d.route.end],
+      dashed: d.state === "planned",
+      width: d.state === "driving" ? 5 : 4,
+      flow: d.state !== "planned",
+    }));
+    const markers: SceneMarker[] = [];
+    const townNames = new Map<string, GeoPoint>();
+    shown.forEach((d) => {
+      townNames.set(d.route.from, d.route.start);
+      townNames.set(d.route.to, d.route.end);
+    });
+    if (data?.town) {
+      markers.push({ id: "town-area", kind: "area", at: data.town, label: data.town.name, color: "#ea580c", radiusKm: 8 });
+      townNames.set(data.town.name, data.town);
+    }
+    townNames.forEach((at, name) => markers.push({ id: `town-${name}`, kind: "town", at, label: name.replace(/, NV$/, "") }));
+    if (me) markers.push({ id: "me", kind: "me", at: me, label: "You are here" });
+    shown.forEach((d) =>
+      markers.push({
+        id: `driver-${d.driverProfileId}`,
+        kind: "driver",
+        at: d.roughLocation,
+        label: `${d.name}, ${stateText[d.state].toLowerCase()}: ${d.route.from} to ${d.route.to}. Open profile.`,
+        color: stateColor[d.state],
+        photo: d.photo,
+        vehicle: d.vehicleType === "pickup" || d.vehicleType === "truck_trailer" ? "truck" : "car",
+        live: d.state === "driving",
+        onClick: () => setProfile(d.driverProfileId),
+      }),
+    );
+    return { routes, markers };
+  }, [data, town, me]);
+
+  // The fly-in starts where you are: your town if you picked one, otherwise your location.
+  const focus: GeoPoint | null = data?.town ?? me ?? (drivers.find((d) => d.state === "driving")?.roughLocation || null);
+
+  const showRoute = (id: string) => {
+    setSelected(id);
+    mapBox.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const flatMap = (
+    <div
+          className="h-[55vh] min-h-[320px] w-full rounded-md overflow-hidden border"
+          role="img"
+          aria-label={`Map of ${drivers.length} drivers and their routes${data?.town ? ` near ${data.town.name}` : ""}. The same drivers are listed below.`}
+        >
+          <MapContainer key={`${town}-${drivers.length}`} bounds={bounds} style={{ height: "100%", width: "100%" }} scrollWheelZoom={false}>
+            <TileLayer
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            />
+            {data?.town && (
+              <Circle center={[data.town.lat, data.town.lng]} radius={8000} pathOptions={{ color: "#ea580c", fillOpacity: 0.15 }}>
+                <Tooltip permanent direction="top">{data.town.name}</Tooltip>
+              </Circle>
+            )}
+            {(town ? reaching : drivers).map((d) => (
+              <span key={d.driverProfileId}>
+                <Polyline
+                  positions={[[d.route.start.lat, d.route.start.lng], [d.route.end.lat, d.route.end.lng]]}
+                  pathOptions={{ color: stateColor[d.state], weight: 3, opacity: 0.7, dashArray: d.state === "planned" ? "6 6" : undefined }}
+                />
+                <Marker
+                  position={[d.roughLocation.lat, d.roughLocation.lng]}
+                  icon={photoIcon(d)}
+                  eventHandlers={{ click: () => setProfile(d.driverProfileId) }}
+                  title={`${d.name}: ${d.route.from} to ${d.route.to}`}
+                >
+                  <Tooltip>
+                    {d.name}: {d.route.from} to {d.route.to}
+                    {d.eta ? `, in ${data?.town?.name} ${when(d.eta)}` : ""}
+                  </Tooltip>
+                </Marker>
+              </span>
+            ))}
+          </MapContainer>
+        </div>
+  );
 
   return (
     <div className="min-h-screen bg-background">
@@ -122,41 +221,23 @@ export default function RoutesMap() {
           ))}
         </p>
 
-        <div
-          className="h-[55vh] min-h-[320px] w-full rounded-md overflow-hidden border"
-          role="img"
-          aria-label={`Map of ${drivers.length} drivers and their routes${data?.town ? ` near ${data.town.name}` : ""}. The same drivers are listed below.`}
-        >
-          <MapContainer key={`${town}-${drivers.length}`} bounds={bounds} style={{ height: "100%", width: "100%" }} scrollWheelZoom={false}>
-            <TileLayer
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            />
-            {data?.town && (
-              <Circle center={[data.town.lat, data.town.lng]} radius={8000} pathOptions={{ color: "#ea580c", fillOpacity: 0.15 }}>
-                <Tooltip permanent direction="top">{data.town.name}</Tooltip>
-              </Circle>
-            )}
-            {(town ? reaching : drivers).map((d) => (
-              <span key={d.driverProfileId}>
-                <Polyline
-                  positions={[[d.route.start.lat, d.route.start.lng], [d.route.end.lat, d.route.end.lng]]}
-                  pathOptions={{ color: stateColor[d.state], weight: 3, opacity: 0.7, dashArray: d.state === "planned" ? "6 6" : undefined }}
-                />
-                <Marker
-                  position={[d.roughLocation.lat, d.roughLocation.lng]}
-                  icon={photoIcon(d)}
-                  eventHandlers={{ click: () => setProfile(d.driverProfileId) }}
-                  title={`${d.name}: ${d.route.from} to ${d.route.to}`}
-                >
-                  <Tooltip>
-                    {d.name}: {d.route.from} to {d.route.to}
-                    {d.eta ? `, in ${data?.town?.name} ${when(d.eta)}` : ""}
-                  </Tooltip>
-                </Marker>
-              </span>
-            ))}
-          </MapContainer>
+        <div ref={mapBox} className="scroll-mt-20">
+          <RouteMap3D
+            routes={scene.routes}
+            markers={scene.markers}
+            focus={focus}
+            flyKey={town || "all"}
+            selectedRouteId={selected}
+            height="min(64vh, 620px)"
+            label={`3D map of ${shown.length} drivers and their routes${data?.town ? ` near ${data.town.name}` : ""}. The same drivers are listed below.`}
+            fallback={flatMap}
+          />
+          {selected && (
+            <div className="mt-2 flex items-center gap-2 text-sm">
+              <span>Showing {drivers.find((d) => d.driverProfileId === selected)?.name}'s route.</span>
+              <Button size="sm" variant="outline" onClick={() => setSelected(null)}>Show all routes</Button>
+            </div>
+          )}
         </div>
 
         <section aria-labelledby="driver-list-heading" className="space-y-3">
@@ -168,7 +249,7 @@ export default function RoutesMap() {
                 : `${drivers.length} drivers with upcoming trips`}
           </h2>
           {reaching.map((d) => (
-            <DriverRow key={d.driverProfileId} d={d} townName={data?.town?.name} onOpen={() => setProfile(d.driverProfileId)} />
+            <DriverRow key={d.driverProfileId} d={d} townName={data?.town?.name} onOpen={() => setProfile(d.driverProfileId)} onRoute={() => showRoute(d.driverProfileId)} />
           ))}
           {town && others.length > 0 && (
             <details className="rounded-md border p-3">
@@ -187,7 +268,7 @@ export default function RoutesMap() {
   );
 }
 
-function DriverRow({ d, townName, onOpen }: { d: MapDriver; townName?: string; onOpen: () => void }) {
+function DriverRow({ d, townName, onOpen, onRoute }: { d: MapDriver; townName?: string; onOpen: () => void; onRoute?: () => void }) {
   const Icon = d.vehicleType === "pickup" || d.vehicleType === "truck_trailer" ? Truck : Car;
   return (
     <Card data-testid={`card-route-driver-${d.driverProfileId}`}>
@@ -222,6 +303,13 @@ function DriverRow({ d, townName, onOpen }: { d: MapDriver; townName?: string; o
           ) : d.passed ? (
             <p className="text-sm text-muted-foreground">Already past this town on today's trip.</p>
           ) : null}
+          {onRoute && (
+            <div>
+              <Button size="sm" variant="ghost" className="h-8 px-2 -ml-2" onClick={onRoute} data-testid={`button-show-route-${d.driverProfileId}`}>
+                <Route className="h-4 w-4 mr-1" aria-hidden="true" /> See route on map
+              </Button>
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>

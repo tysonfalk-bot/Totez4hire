@@ -35,7 +35,31 @@ interface RouteInfo {
  * @param overview Geometry overview level: 'full' (detailed), 'simplified' (general path)
  * @returns Route information with distance in miles and duration in minutes
  */
-export async function calculateRoute(
+// Road shapes between the same towns rarely change: keep recent answers so maps load fast
+// and the free router isn't asked the same question over and over.
+const routeCache = new Map<string, { at: number; value: Promise<RouteInfo | null> }>();
+const ROUTE_CACHE_MS = 12 * 3600 * 1000;
+
+export function calculateRoute(
+  startLat: number,
+  startLng: number,
+  endLat: number,
+  endLng: number,
+  profile: 'driving' | 'driving-traffic' | 'walking' | 'cycling' = 'driving',
+  overview: 'full' | 'simplified' = 'full'
+): Promise<RouteInfo | null> {
+  const key = [startLat, startLng, endLat, endLng].map((n) => n.toFixed(4)).join(',') + `|${profile}|${overview}`;
+  const hit = routeCache.get(key);
+  if (hit && Date.now() - hit.at < ROUTE_CACHE_MS) return hit.value;
+  const value = fetchRoute(startLat, startLng, endLat, endLng, profile, overview);
+  routeCache.set(key, { at: Date.now(), value });
+  // Don't remember failures, so a later try can succeed.
+  value.then((v) => { if (!v) routeCache.delete(key); });
+  if (routeCache.size > 1000) routeCache.delete(routeCache.keys().next().value as string);
+  return value;
+}
+
+async function fetchRoute(
   startLat: number,
   startLng: number,
   endLat: number,
